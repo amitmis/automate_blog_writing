@@ -2,6 +2,8 @@ from langgraph.graph import StateGraph,START,END
 from typing import TypedDict,Annotated,Literal
 from pydantic import BaseModel,Field
 from langchain_openai import ChatOpenAI
+from langchain_tavily import TavilySearch
+# from langchain_openai import AzureChatOpenAI
 from dotenv import load_dotenv
 import os
 load_dotenv()
@@ -82,15 +84,16 @@ class ResearchOutput(BaseModel):
     )
 
 _OPENAI_KEY = os.environ.get('OPENAI_KEY','')
+# _AZURE_ENDPOINT = os.environ.get('AZURE_OPENAI_ENDPOINT', '')
 _MODEL_NAME = os.environ.get('MODEL_NAME','')
 
 def model_client():
-    model = ChatOpenAI(model=_MODEL_NAME,api_key=_OPENAI_KEY)
+    model = ChatOpenAI(model=_MODEL_NAME,api_key=_OPENAI_KEY) #, base_url=_AZURE_ENDPOINT)
     return model
 
 def model_client_planner():
 
-    model = ChatOpenAI(model=_MODEL_NAME,api_key=_OPENAI_KEY)
+    model = ChatOpenAI(model=_MODEL_NAME,api_key=_OPENAI_KEY) #, base_url=_AZURE_ENDPOINT)
     structure_model = model.with_structured_output(PlannerOutput)
 
     return structure_model
@@ -98,7 +101,10 @@ def model_client_planner():
 
 def model_client_research():
 
-    model = ChatOpenAI(model=_MODEL_NAME,api_key=_OPENAI_KEY)
-    structure_model = model.with_structured_output(ResearchOutput)
+    model = ChatOpenAI(model=_MODEL_NAME,api_key=_OPENAI_KEY) #, base_url=_AZURE_ENDPOINT)
+
+    tavily_tool = TavilySearch(max_results=5,)
+    model_with_tools = model.bind_tools(tools = [tavily_tool], tool_choice = "required")
+    structure_model = model_with_tools.with_structured_output(ResearchOutput)
 
     return structure_model
