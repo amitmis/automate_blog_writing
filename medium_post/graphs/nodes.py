@@ -2,8 +2,14 @@ from langgraph.graph import StateGraph,START,END
 from typing import TypedDict,Annotated,Literal
 from pydantic import BaseModel,Field
 from langchain_openai import ChatOpenAI
+from langchain_tavily import TavilySearch
 import operator
 import logging
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
 # Configure basic settings
 logging.basicConfig(
     level=logging.INFO, 
@@ -113,7 +119,6 @@ class BlogNodes:
 
     def research(self,state):
 
-    
         prompt = f"""
                 You are a technical research assistant.
 
@@ -145,7 +150,7 @@ class BlogNodes:
 
 
         """
-
+        
         model_client_name = model_client_research()
         res = model_client_name.invoke(prompt)
 
@@ -168,11 +173,11 @@ class BlogNodes:
 
         # section_index = state["current_section_index"] 
         logging.info(f"This is a  index status {state['current_section_index']},{len(state['sections'])}")
-        if state['current_section_index'] == 2:
-            return "completed"
-        # if state['current_section_index'] == len(state['sections']):
-        #     logging.info(f"Flow is doneee" )
+        # if state['current_section_index'] == 2:
         #     return "completed"
+        if state['current_section_index'] == len(state['sections']):
+            logging.info(f"Flow is doneee" )
+            return "completed"
             
         else:
             logging.info(f"Flow is not doneee" )

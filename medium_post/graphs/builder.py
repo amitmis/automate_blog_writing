@@ -26,7 +26,7 @@ def build_workflow():
 
     # graph.add_conditional_edges('research',blog_nodes.section_status,{'next_section':'select_section','completed':END})
     graph.add_conditional_edges('increment_section',blog_nodes.section_status,{'next_section':'select_section','completed':END})
-    graph.add_edge('writer',END)
+    # graph.add_edge('writer',END)
 
 
 
